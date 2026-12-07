@@ -41,7 +41,7 @@ Statuses: `DRAFT` 下書き, `TODO` 未着手, `IN_PROGRESS` 進行中, `IN_REVI
 1. `search_boards` to find the board. Do this before any call that needs a board id.
 2. `search_cards` to find cards. This is the most useful tool. For "where is anything about X?" across cards, boards, members and tags, use `search` (keywords, no AI). Use `semantic_search` only when keyword search fails and the user accepts that it consumes ZARMS Credits.
    Check `get_me` → `access` first to see whether the connection is read-only or some tools are unavailable.
-3. `get_cards` (one or several ids, card URLs or `#123`) for steps, comments, Drive links, advice and document text. The document text is a periodic copy and may be stale.
+3. `get_cards` (one or several ids, card URLs or `#123`) for steps, comments, Drive links, advice and document text. The document text (`documentBody.markdown`, Markdown) is a periodic copy and may be stale. To change the body, use `update_card` with `bodyEdits` (small replacements) or `bodyAppend`; do not resend the whole text.
 4. Write with `create_cards`, `update_card` (including `status`), `move_card`, `duplicate_card`, `add_comments`.
 
 **Never invent ids.** `boardId`, `cardId`, `userId`, `memberId` must come from a previous tool result. Resolve people with `list_members` (`userIds` to look up specific people); resolve not-yet-signed-up people with `list_directory_members`. Names and emails are not accepted where a `user_id` is required.
