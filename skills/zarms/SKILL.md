@@ -16,7 +16,7 @@ ZARMS is a team work-management tool built around **boards** and **cards**. This
   - OAuth (recommended for Claude, ChatGPT, Cursor): sign in with Google, pick the team and read-only or read/write.
   - Team API key (`zarms_sk_...`): issued by an Owner or Manager at https://app.zarms.cloud/settings/api-keys. Never print or commit a key; read it from an environment variable.
 - A connection is bound to **one team**. Other teams are unreachable.
-- Calls through MCP/API do not consume ZARMS credits.
+- Calls through MCP/API do not consume ZARMS credits, except `semantic_search` (ZARMS AI), which does.
 - Setup guides: https://help.zarms.cloud/en/mcp/overview (Japanese: https://help.zarms.cloud/ja/mcp/overview)
 
 If the MCP server is not connected, point the user to the guide above instead of guessing. Do not ask the user to paste a key into chat.
@@ -39,8 +39,9 @@ Statuses: `DRAFT` 下書き, `TODO` 未着手, `IN_PROGRESS` 進行中, `IN_REVI
 ## Core workflow
 
 1. `search_boards` to find the board. Do this before any call that needs a board id.
-2. `search_cards` to find cards. This is the most useful tool.
-3. `get_cards` (one or several ids) for steps, comments, Drive links, advice and document text. The document text is a periodic copy and may be stale.
+2. `search_cards` to find cards. This is the most useful tool. For "where is anything about X?" across cards, boards, members and tags, use `search` (keywords, no AI). Use `semantic_search` only when keyword search fails and the user accepts that it consumes ZARMS Credits.
+   Check `get_me` → `access` first to see whether the connection is read-only or some tools are unavailable.
+3. `get_cards` (one or several ids, card URLs or `#123`) for steps, comments, Drive links, advice and document text. The document text (`documentBody.markdown`, Markdown) is a periodic copy and may be stale. To change the body, use `update_card` with `bodyEdits` (small replacements) or `bodyAppend`; do not resend the whole text.
 4. Write with `create_cards`, `update_card` (including `status`), `move_card`, `duplicate_card`, `add_comments`.
 
 **Never invent ids.** `boardId`, `cardId`, `userId`, `memberId` must come from a previous tool result. Resolve people with `list_members` (`userIds` to look up specific people); resolve not-yet-signed-up people with `list_directory_members`. Names and emails are not accepted where a `user_id` is required.
@@ -51,7 +52,7 @@ Before reading or writing custom fields, call `describe_collections`. Keys, type
 
 | User asks                          | Do                                                                                                         |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| "What is on my plate?"             | `list_members` (or `get_me`) to find the user's id, then `search_cards` with `assigneeUserId` and `ballHolderOnly: true` |
+| "What is on my plate?"             | `list_members` (or `get_me`) to find the user's id, then `search_cards` with `assigneeUserId` (`"me"` works for the connected user) and `ballHolderOnly: true` |
 | "What is overdue?"                 | `search_cards` with `overdueOnly: true` (add `boardId` to narrow)                                          |
 | "What has not started on board X?" | `search_boards`, then `search_cards` with `boardId` and `statuses: ["TODO"]`                               |
 | "Add a card for ..."               | `search_boards`, `describe_collections` (required custom fields), then `create_cards`                     |
@@ -70,6 +71,8 @@ Before reading or writing custom fields, call `describe_collections`. Keys, type
 ## Writing to the user
 
 Be polite and clear, in the user's language. Refer to cards as `#<displayId> name` so the user can find them. Summarize results; do not dump raw JSON.
+
+Long how-tos are MCP resources: `zarms://docs/custom-field-filters`, `zarms://docs/migration`, `zarms://docs/daily-work`. Read them when needed.
 
 ## More
 
